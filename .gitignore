@@ -1,0 +1,10 @@
+node_modules
+.next
+.env*
+!.env.example
+next-env.d.ts
+*.tsbuildinfo
+eval/cases/*/*.jpg
+eval/cases/*/*.jpeg
+eval/cases/*/*.png
+eval/out

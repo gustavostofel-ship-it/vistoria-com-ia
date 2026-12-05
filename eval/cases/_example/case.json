@@ -1,0 +1,8 @@
+{
+  "photos": ["frente.jpg", "lateral.jpg"],
+  "expected": {
+    "tem_danos": true,
+    "gravidade_geral": "moderada",
+    "avarias": [{ "peca": "porta_dianteira_esquerda", "tipo": "arranhao_medio" }]
+  }
+}
