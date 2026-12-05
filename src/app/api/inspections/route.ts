@@ -35,7 +35,7 @@ export async function POST(req: Request) {
         .resize(1600, 1600, { fit: "inside", withoutEnlargement: true })
         .jpeg({ quality: 85 })
         .toBuffer();
-      const path = `${id}/${i}.jpg`;
+      const path = `${id}/${i + 1}.jpg`; // foto 1 a 12
       const { error } = await s.storage.from(BUCKET).upload(path, jpeg, { contentType: "image/jpeg" });
       if (error) throw error;
       paths.push(path);

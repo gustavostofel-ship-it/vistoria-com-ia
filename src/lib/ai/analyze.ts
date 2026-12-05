@@ -33,7 +33,7 @@ export async function analyzeImages(images: Buffer[], opts: AnalyzeOptions = {})
 
   const content: Anthropic.ContentBlockParam[] = [];
   images.forEach((buf, i) => {
-    content.push({ type: "text", text: `Foto ${i}:` });
+    content.push({ type: "text", text: `Foto ${i + 1}:` });
     content.push({
       type: "image",
       source: { type: "base64", media_type: "image/jpeg", data: buf.toString("base64") },
@@ -42,7 +42,7 @@ export async function analyzeImages(images: Buffer[], opts: AnalyzeOptions = {})
   content.push({
     type: "text",
     text:
-      `Analise as ${images.length} foto(s) acima (índices 0 a ${images.length - 1}) e chame a ferramenta ${TOOL_NAME}.` +
+      `Analise as ${images.length} foto(s) acima (numeradas de 1 a ${images.length}) e chame a ferramenta ${TOOL_NAME}.` +
       (opts.note ? `\nObservação do operador: ${opts.note}` : ""),
   });
 

@@ -15,6 +15,7 @@ export type InspectionCard = {
   decision: string | null;
   thumb: string | null;
   damage_count: number;
+  photo_count: number;
   created_at: string;
 };
 

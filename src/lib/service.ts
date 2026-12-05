@@ -49,7 +49,7 @@ export async function runAnalysis(id: string): Promise<void> {
           depth: a.profundidade,
           extent: a.extensao,
           description: a.descricao,
-          photo_index: Math.min(a.foto_indice, photos.length - 1),
+          photo_index: Math.min(Math.max(a.foto_numero - 1, 0), photos.length - 1),
           confidence: a.confianca,
           repair_action: a.acao_reparo,
         })),

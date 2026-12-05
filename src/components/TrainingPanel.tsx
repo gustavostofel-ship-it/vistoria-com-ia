@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { DAMAGE_TYPES, PARTS } from "@/lib/catalog";
 import { Pill, SeverityBadge } from "./badges";
@@ -31,7 +30,7 @@ type TestResult = {
     confianca_geral: number;
     possivel_risco_seguranca: boolean;
     qualidade_fotos: { adequada: boolean; problemas: string[] };
-    avarias: { peca: string; tipo: string; gravidade: string; profundidade: string; extensao: string; descricao: string; confianca: number; acao_reparo: string; foto_indice: number }[];
+    avarias: { peca: string; tipo: string; gravidade: string; profundidade: string; extensao: string; descricao: string; confianca: number; acao_reparo: string; foto_numero: number }[];
     partes_nao_visiveis: string[];
   };
   usage: { input: number; output: number };
@@ -41,8 +40,9 @@ type TestResult = {
 
 const partName = (c: string) => PARTS.find((p) => p.code === c)?.name ?? c;
 const typeName = (c: string) => DAMAGE_TYPES.find((t) => t.code === c)?.name ?? c;
-const box = "rounded-xl border border-[var(--line)] bg-[var(--card)] p-4";
-const field = "w-full rounded-lg border border-[var(--line)] bg-transparent px-3 py-2 text-sm";
+const box = "rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.05)]";
+const field =
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20";
 
 export default function TrainingPanel() {
   const [cfg, setCfg] = useState<Config | null>(null);
@@ -123,17 +123,12 @@ export default function TrainingPanel() {
   const acerto = total ? Math.round(((cfg?.stats.confirmada ?? 0) / total) * 100) : null;
 
   return (
-    <main className="mx-auto max-w-4xl space-y-4 p-5">
-      <header className="flex items-center justify-between">
-        <div>
-          <h1 className="text-lg font-bold">Treinamento da IA</h1>
-          <p className="text-xs text-[var(--muted)]">
-            Defina aqui como a IA deve analisar as vistorias. Ao salvar, vale para as próximas análises, sem programar nem fazer deploy.
-          </p>
-        </div>
-        <Link href="/" className="rounded-lg border border-[var(--line)] px-3 py-2 text-sm">
-          ← Voltar ao kanban
-        </Link>
+    <main className="mx-auto w-full max-w-4xl space-y-5 px-5 py-8 sm:px-8">
+      <header>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Treinamento da IA</h1>
+        <p className="mt-0.5 text-sm text-slate-500">
+          Defina como a IA deve analisar as vistorias. Ao salvar, vale para as próximas análises, sem programar nem fazer deploy.
+        </p>
       </header>
 
       {cfg && !cfg.persisted && (
@@ -279,7 +274,7 @@ export default function TrainingPanel() {
                           <SeverityBadge value={a.gravidade} />
                         </div>
                         <div className="text-xs text-[var(--muted)]">
-                          {typeName(a.tipo)} · {a.profundidade} · extensão {a.extensao} · {Math.round(a.confianca * 100)}% · foto {a.foto_indice + 1}
+                          {typeName(a.tipo)} · {a.profundidade} · extensão {a.extensao} · {Math.round(a.confianca * 100)}% · foto {a.foto_numero}
                         </div>
                         <p>{a.descricao}</p>
                       </li>

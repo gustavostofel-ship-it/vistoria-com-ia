@@ -1,23 +1,51 @@
 @import "tailwindcss";
 
+@theme {
+  --color-navy-950: #061633;
+  --color-navy-900: #0a2147;
+  --color-navy-800: #0f2d5e;
+  --color-navy-700: #16407f;
+  --color-page: #f3f6fb;
+}
+
 :root {
-  --bg: #f5f6f8;
+  --bg: #f3f6fb;
   --card: #ffffff;
   --fg: #0f172a;
   --muted: #64748b;
   --line: #e2e8f0;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b1020;
-    --card: #141a2e;
-    --fg: #e5e9f5;
-    --muted: #8b95b0;
-    --line: #232b45;
-  }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  color-scheme: light;
 }
+
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, a, input, select, textarea, label, summary, [role="button"] {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* 16px em telas de toque: abaixo disso o Safari do iPhone dá zoom ao tocar no campo */
+@media (pointer: coarse) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Barras de rolagem discretas */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
 }

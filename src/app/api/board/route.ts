@@ -41,6 +41,7 @@ export async function GET() {
     decision: r.decision,
     thumb: firstPaths[i] ? (urlByPath.get(firstPaths[i]!) ?? null) : null,
     damage_count: r.inspection_damages?.length ?? 0,
+    photo_count: r.inspection_photos?.length ?? 0,
     created_at: r.created_at,
   }));
 

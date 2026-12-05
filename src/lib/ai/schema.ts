@@ -15,7 +15,12 @@ export const Avaria = z.object({
     .enum(["pontual", "pequena", "media", "grande"])
     .describe("pontual <2cm; pequena 2-10cm; media 10-30cm; grande >30cm ou a peça inteira."),
   descricao: z.string().describe("Descrição objetiva em português: onde na peça, aparência, tamanho aproximado."),
-  foto_indice: z.number().int().min(0).describe("Índice (começando em 0) da foto onde a avaria está mais visível."),
+  foto_numero: z
+    .number()
+    .int()
+    .min(1)
+    .max(12)
+    .describe("Número da foto (1 a 12), exatamente como rotulada ('Foto 3' = 3), onde a avaria está mais visível."),
   confianca: z.number().min(0).max(1),
   acao_reparo: z.enum([
     "nenhuma",
