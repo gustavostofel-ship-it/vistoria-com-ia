@@ -31,6 +31,7 @@ export type Damage = {
   photo_index: number;
   confidence: number | null;
   repair_action: string | null;
+  source?: "ia" | "humano";
   vehicle_parts: { name: string } | null;
   damage_types: { name: string } | null;
 };
@@ -56,6 +57,9 @@ export type InspectionDetail = {
   decision: string | null;
   decision_note: string | null;
   error: string | null;
+  validation_status?: "confirmada" | "corrigida" | null;
+  validated_at?: string | null;
+  correction_notes?: string[] | null;
   ai_raw: { partes_nao_visiveis?: string[]; qualidade_fotos?: { adequada: boolean; problemas: string[] } } | null;
   inspection_damages: Damage[];
   photos: { url: string; position: number }[];

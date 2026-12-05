@@ -4,24 +4,18 @@ import type { VistoriaResult } from "./ai/schema";
 const ORDER = ["nenhuma", "leve", "moderada", "grave"] as const;
 export const severityRank = (s: string | null | undefined) => (s ? ORDER.indexOf(s as (typeof ORDER)[number]) : -1);
 
+export type RouteDecision = { phase: PhaseSlug; reason: string; autoApprove: boolean };
+
 /**
  * Regra de fase determinística (no código, não no prompt): testável e fácil de mudar.
- * Dúvida, dano grave ou risco de segurança → olho humano. Dano comum → orçamento. Sem dano → finalizado.
+ *  - Avaria detectada  → Revisão humana (um perito valida a análise).
+ *  - Nenhuma avaria    → aprovada automaticamente e Finalizado, com a descrição completa da IA.
  */
-export function decidePhase(r: VistoriaResult): { phase: PhaseSlug; reason: string } {
-  const minConf = Number(process.env.REVIEW_CONFIDENCE ?? 0.7);
-  const maxAuto = process.env.AUTO_BUDGET_MAX_SEVERITY ?? "moderada";
-
-  if (!r.qualidade_fotos.adequada)
-    return { phase: "revisao", reason: `Fotos inadequadas: ${r.qualidade_fotos.problemas.join("; ") || "sem detalhes"}` };
-  if (r.requer_revisao_humana) return { phase: "revisao", reason: r.motivo_revisao ?? "IA pediu revisão humana" };
-  if (r.confianca_geral < minConf)
-    return { phase: "revisao", reason: `Confiança baixa (${Math.round(r.confianca_geral * 100)}%)` };
-  if (r.possivel_risco_seguranca) return { phase: "revisao", reason: "Possível risco de segurança" };
-  if (severityRank(r.gravidade_geral) > severityRank(maxAuto))
-    return { phase: "revisao", reason: `Gravidade ${r.gravidade_geral} exige conferência humana` };
-  if (r.tem_danos) return { phase: "orcamento", reason: "Danos detectados" };
-  return { phase: "finalizado", reason: "Nenhum dano detectado" };
+export function decidePhase(r: VistoriaResult): RouteDecision {
+  if (r.tem_danos) {
+    return { phase: "revisao", reason: "Avarias detectadas: aguardando validação humana", autoApprove: false };
+  }
+  return { phase: "finalizado", reason: "Nenhuma avaria detectada: aprovada automaticamente", autoApprove: true };
 }
 
 /** Antifraude: compara gravidade declarada pelo cliente com a da IA (que não vê a declaração). */

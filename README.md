@@ -14,8 +14,8 @@ Nova vistoria (fotos + placa + marca/modelo opcionais)
   → after(): IA analisa todas as fotos de uma vez
   → laudo validado (Zod) → avarias gravadas por peça
   → decidePhase() (src/lib/routing.ts):
-       fotos ruins / confiança < 70% / risco de segurança / grave → Revisão humana
-       danos comuns → Orçamento   |   sem danos → Finalizado
+       com avaria detectada → Revisão humana (perito valida; depois Orçamento)
+       sem nenhuma avaria   → aprovada automaticamente → Finalizado (com descrição completa)
 ```
 
 Antifraude: o cliente pode informar a gravidade que declara; a IA **não vê** essa informação, e o card ganha o selo "Divergência" se forem diferentes.
@@ -36,7 +36,7 @@ Antifraude: o cliente pode informar a gravidade que declara; a IA **não vê** e
 |---|---|
 | Melhorar a análise / rubrica de gravidade | `prompts/vistoria.system.md` |
 | Adicionar peças ou tipos de avaria | `src/lib/catalog.ts` → `npm run seed:sql` → rodar `supabase/seed.sql` |
-| Mudar regra de fase | `src/lib/routing.ts` (e `.env`: `REVIEW_CONFIDENCE`, `AUTO_BUDGET_MAX_SEVERITY`) |
+| Mudar regra de fase | `src/lib/routing.ts` (hoje: com avaria → Revisão humana; sem avaria → aprovada e Finalizado) |
 | Mudar o formato do laudo | `src/lib/ai/schema.ts` (+ colunas em `inspection_damages`) |
 | Medir se o prompt melhorou | `eval/README.md` → `npm run eval` |
 | Fontes de dados / datasets | `docs/DATASETS.md` |
@@ -49,3 +49,22 @@ Antifraude: o cliente pode informar a gravidade que declara; a IA **não vê** e
 - Sem estimativa de custo de reparo (só ação sugerida). Para isso, crie uma tabela de preços por peça/ação da sua oficina.
 - Não há detecção por *bounding box*; a avaria é localizada por peça e foto. Para marcar na imagem, o caminho é um modelo YOLO (ver `docs/DATASETS.md`).
 - Fotos de veículos têm placas e, às vezes, pessoas: defina retenção e consentimento (LGPD).
+
+## Treinamento da IA dentro da plataforma
+
+Em **/treinamento** (botão "Treinamento da IA" no kanban) a equipe define, sem programar:
+
+- as **instruções** da IA (o "contexto": o que olhar, como classificar arranhão superficial/médio/profundo, quando pedir revisão);
+- o **modelo** (Haiku para testar barato, Sonnet/Opus para produção);
+- os **limites** de roteamento (confiança mínima, gravidade máxima sem olho humano);
+- **aprender com correções dos peritos** (opcional): cada correção vira uma lição anexada ao prompt;
+- **testar** com fotos antes de salvar (nada é gravado) e ver o **histórico de versões**.
+
+Para ativar, rode `supabase/migrations/002_training.sql` no SQL Editor do Supabase (uma vez).
+
+Isso é *prompting*, não treino de pesos de modelo: o Claude não é retreinado, ele recebe suas instruções e exemplos a cada análise.
+
+### Validação humana
+
+No card, o bloco **Parecer da IA — validação humana** mostra: tem danos (sim/não), descrição, peças danificadas e cada avaria. O perito pode editar tudo e clicar em **Validar análise**.
+O sistema guarda a análise original (`ai_raw`), marca o card como *confirmada* ou *corrigida* e calcula a taxa de acerto da IA na tela de treinamento.

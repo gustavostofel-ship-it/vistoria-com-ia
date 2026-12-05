@@ -1,6 +1,7 @@
 "use client";
 
 import { DndContext, PointerSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { BoardData, InspectionCard, Phase } from "@/lib/types";
 import { Pill, SeverityBadge } from "./badges";
@@ -109,9 +110,14 @@ export default function Board() {
           <h1 className="text-lg font-bold">Vistoria IA</h1>
           <p className="text-xs text-[var(--muted)]">Envie as fotos do veículo: a IA identifica avarias, gravidade e move o card.</p>
         </div>
-        <button onClick={() => setShowNew(true)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500">
-          + Nova vistoria
-        </button>
+        <div className="flex items-center gap-2">
+          <Link href="/treinamento" className="rounded-lg border border-[var(--line)] px-4 py-2 text-sm font-semibold hover:bg-black/5">
+            Treinamento da IA
+          </Link>
+          <button onClick={() => setShowNew(true)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500">
+            + Nova vistoria
+          </button>
+        </div>
       </header>
 
       {error && (

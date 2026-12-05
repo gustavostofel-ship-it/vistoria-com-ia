@@ -8,3 +8,5 @@ eval/cases/*/*.jpg
 eval/cases/*/*.jpeg
 eval/cases/*/*.png
 eval/out
+.claude/
+AGENTS.md

@@ -1,13 +1,16 @@
 import { analyzeImages } from "./ai/analyze";
-import { PROMPT_VERSION } from "./ai/prompt";
 import { decidePhase, hasDivergence } from "./routing";
+import { getSettings, resolvePrompt } from "./settings";
 import { BUCKET, db } from "./supabase";
 
 /** Roda a IA numa vistoria já criada, grava avarias, decide a fase e registra o custo. */
 export async function runAnalysis(id: string): Promise<void> {
   const s = db();
   await s.from("inspections").update({ status: "analyzing", phase: "analise", error: null }).eq("id", id);
+  // Reanálise zera a validação anterior. Separado porque depende da migration 002 (falha sem travar a análise).
+  await s.from("inspections").update({ validation_status: null, validated_at: null, correction_notes: [] }).eq("id", id);
 
+  let promptVersion = "-";
   try {
     const { data: photos, error: pe } = await s
       .from("inspection_photos")
@@ -26,7 +29,12 @@ export async function runAnalysis(id: string): Promise<void> {
 
     const { data: insp } = await s.from("inspections").select("*").eq("id", id).single();
 
-    const out = await analyzeImages(buffers);
+    // Instruções, modelo e limites vêm da tela "Treinamento da IA" (com fallback para o padrão).
+    const { settings } = await getSettings();
+    const { system, version } = await resolvePrompt(settings);
+    promptVersion = version;
+
+    const out = await analyzeImages(buffers, { system, model: settings.model ?? undefined });
     const r = out.result;
     const route = decidePhase(r);
 
@@ -60,6 +68,8 @@ export async function runAnalysis(id: string): Promise<void> {
         summary: r.resumo,
         confidence: r.confianca_geral,
         needs_review: route.phase === "revisao",
+        decision: route.autoApprove ? "aprovada" : null,
+        decision_note: route.autoApprove ? "Aprovada automaticamente pela IA: nenhuma avaria detectada." : null,
         safety_risk: r.possivel_risco_seguranca,
         divergence: hasDivergence(insp?.declared_severity ?? null, r.gravidade_geral),
         brand: insp?.brand || r.veiculo.marca,
@@ -74,7 +84,7 @@ export async function runAnalysis(id: string): Promise<void> {
     await s.from("ai_runs").insert({
       inspection_id: id,
       model: out.model,
-      prompt_version: PROMPT_VERSION,
+      prompt_version: promptVersion,
       input_tokens: out.usage.input,
       output_tokens: out.usage.output,
       latency_ms: out.latencyMs,
@@ -86,6 +96,6 @@ export async function runAnalysis(id: string): Promise<void> {
       .from("inspections")
       .update({ status: "error", phase: "revisao", needs_review: true, error: msg, route_reason: "Erro na análise da IA" })
       .eq("id", id);
-    await s.from("ai_runs").insert({ inspection_id: id, model: "-", prompt_version: PROMPT_VERSION, status: "error", error: msg });
+    await s.from("ai_runs").insert({ inspection_id: id, model: "-", prompt_version: promptVersion, status: "error", error: msg });
   }
 }

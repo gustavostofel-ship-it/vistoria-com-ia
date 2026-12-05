@@ -12,13 +12,24 @@ export type AnalysisOutput = {
   model: string;
 };
 
+export type AnalyzeOptions = {
+  note?: string;
+  /** Prompt de sistema já renderizado. Padrão: prompt do arquivo. */
+  system?: string;
+  /** Modelo. Padrão: ANTHROPIC_MODEL. */
+  model?: string;
+};
+
 let client: Anthropic | null = null;
 const getClient = () => (client ??= new Anthropic());
 
 /** Analisa 1..12 fotos (JPEG) e devolve o laudo estruturado e validado. */
-export async function analyzeImages(images: Buffer[], opts: { note?: string } = {}): Promise<AnalysisOutput> {
+export async function analyzeImages(images: Buffer[], opts: AnalyzeOptions = {}): Promise<AnalysisOutput> {
   if (images.length === 0) throw new Error("Nenhuma foto para analisar.");
   if (images.length > 12) throw new Error("Máximo de 12 fotos por vistoria.");
+
+  const model = opts.model || MODEL;
+  const system = opts.system ?? buildSystemPrompt();
 
   const content: Anthropic.ContentBlockParam[] = [];
   images.forEach((buf, i) => {
@@ -40,9 +51,9 @@ export async function analyzeImages(images: Buffer[], opts: { note?: string } = 
     const started = Date.now();
     try {
       const res = await getClient().messages.create({
-        model: MODEL,
+        model,
         max_tokens: 6000,
-        system: [{ type: "text", text: buildSystemPrompt(), cache_control: { type: "ephemeral" } }],
+        system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
         tools: [
           {
             name: TOOL_NAME,
@@ -66,7 +77,7 @@ export async function analyzeImages(images: Buffer[], opts: { note?: string } = 
         result: parsed,
         usage: { input: res.usage.input_tokens, output: res.usage.output_tokens },
         latencyMs: Date.now() - started,
-        model: MODEL,
+        model,
       };
     } catch (e) {
       lastError = e;
